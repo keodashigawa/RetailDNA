@@ -40,6 +40,23 @@ const tr = (key: TKey, vars?: Record<string, string | number>) => translate(form
 
 export const API_BASE = "/api";
 
+/** Static demo build (GitHub Pages): no backend — answers come from the synthetic in-browser generator. */
+export const DEMO = import.meta.env.VITE_DEMO === "1";
+
+async function demoCall(path: string, method: string, params?: Params, body?: unknown): Promise<unknown> {
+  const { handle, MockHttpError } = await import("@/demo/mockApi");
+  const query: Record<string, string> = {};
+  Object.entries(params ?? {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") query[k] = typeof v === "boolean" ? (v ? "1" : "0") : String(v);
+  });
+  try {
+    return handle(path, query, method, body === undefined ? undefined : JSON.parse(JSON.stringify(body)));
+  } catch (e) {
+    if (e instanceof MockHttpError) throw new ApiError(e.status, e.detail);
+    throw e;
+  }
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -70,6 +87,10 @@ interface RequestOptions {
 }
 
 async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  if (DEMO) {
+    if (opts.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    return (await demoCall(path, opts.method ?? "GET", opts.params, opts.body)) as T;
+  }
   const url = `${API_BASE}${path}${buildQuery(opts.params)}`;
   let res: Response;
   try {
@@ -148,6 +169,11 @@ export const api = {
 
 /** Download a file from the API, surfacing errors as ApiError. */
 export async function downloadFile(url: string, filename: string): Promise<void> {
+  if (DEMO && url.startsWith(API_BASE)) {
+    const csv = String(await demoCall(url.slice(API_BASE.length), "GET"));
+    saveBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), filename);
+    return;
+  }
   let res: Response;
   try {
     res = await fetch(url);
@@ -164,7 +190,10 @@ export async function downloadFile(url: string, filename: string): Promise<void>
     }
     throw new ApiError(res.status, detail);
   }
-  const blob = await res.blob();
+  saveBlob(await res.blob(), filename);
+}
+
+function saveBlob(blob: Blob, filename: string): void {
   const href = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = href;

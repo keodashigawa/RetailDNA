@@ -11,6 +11,7 @@ import { STORAGE } from "@/config/storage";
 import { ErrorBoundary } from "../ErrorBoundary";
 import { OutletCombobox } from "@/features/outlets/OutletCombobox";
 import { LANGS, useI18n } from "@/i18n";
+import { DEMO } from "@/services/api";
 
 const KEY = STORAGE.sidebarCollapsed;
 
@@ -95,6 +96,12 @@ export function AppLayout() {
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {DEMO && (
+          <div role="note" data-demo-banner className="border-b border-line bg-scenario-soft px-4 py-1.5 text-[12.5px] leading-snug text-ink-soft sm:px-6 lg:px-8">
+            <span className="mr-2 rounded bg-scenario px-1.5 py-px text-[11px] font-semibold uppercase tracking-wide text-white">{t("common.demoBadge")}</span>
+            {t("common.demoBanner")}
+          </div>
+        )}
         <Topbar onOpenMenu={() => setDrawer(true)} />
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-content flex-1 px-4 py-4 outline-none sm:px-6 sm:py-6 lg:px-8 lg:py-8">
           <AnimatePresence mode="wait" initial={false}>

@@ -8,12 +8,23 @@ import { Segmented } from "../ui/segmented";
 import { Tooltip } from "../ui/tooltip";
 import { BrandMark } from "./BrandMark";
 import { cn } from "@/utils/cn";
+import { DEMO } from "@/services/api";
 
 /** Real API state from GET /api/health (polled every 30 s). */
 function ApiStatus() {
   const { t } = useI18n();
   const health = useHealth();
   const state = health.isLoading ? "checking" : health.data?.status === "ok" && health.data.artifacts !== false ? "ok" : "down";
+  if (DEMO)
+    return (
+      <Tooltip content={t("topbar.apiDemoHint")}>
+        <div role="status" tabIndex={0} data-api-demo className="flex h-8 items-center gap-2 rounded-full border border-scenario/25 bg-scenario-soft px-3 text-[12.5px] font-medium text-scenario">
+          <span className="h-2 w-2 rounded-full bg-scenario" aria-hidden />
+          <span className="hidden whitespace-nowrap lg:inline">{t("topbar.apiDemo")}</span>
+          <span className="sr-only lg:hidden">{t("topbar.apiDemo")}</span>
+        </div>
+      </Tooltip>
+    );
   const label = state === "ok" ? t("topbar.apiOk") : state === "down" ? t("topbar.apiDown") : t("topbar.apiChecking");
   return (
     <Tooltip content={state === "down" ? t("common.apiUnavailable") : t("topbar.provenanceHint")}>

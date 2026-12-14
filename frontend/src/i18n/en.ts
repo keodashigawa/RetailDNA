@@ -6,6 +6,8 @@ import type { Messages } from "./ru";
  */
 export const en: Messages = {
   common: {
+    demoBanner: "Demo on synthetic data: outlets, products, shipments and metrics are generated and are not case data or model results.",
+    demoBadge: "Demo",
     apply: "Apply",
     loading: "Loading…",
     error: "Failed to load data",
@@ -299,6 +301,8 @@ export const en: Messages = {
     brandSub: "Distribution Analytics",
   },
   topbar: {
+    apiDemo: "Demo data",
+    apiDemoHint: "Static version without a server: synthetic data computed in the browser",
     searchPlaceholder: "Find outlet by ID…",
     provenance: "Data: Dec 2025 – Nov 2026 · forecast: Jan–Feb 2027",
     provenanceHint: "12 months of shipment history; forecast — for new placements in December 2026",
